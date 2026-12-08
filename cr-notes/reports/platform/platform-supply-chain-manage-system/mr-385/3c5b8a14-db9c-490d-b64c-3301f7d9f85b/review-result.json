@@ -52,7 +52,7 @@
       "impact": "若生产/测试环境未提前单独执行完整 DDL（含索引、默认值与唯一键），上线后旧单物流查询和主单读取都会直接报缺列/缺表故障。",
       "recommendation": "补齐前向兼容 DDL 迁移脚本（含主单 jst_children_status 默认 0、轨迹新列可空、子单/出库/明细唯一键及 tbl_stock_out_exception_log.source_business_bill_flow_id），应用发布前必须先执行并回读核验。",
       "status": "open",
-      "discussion_id": null,
+      "discussion_id": "693ef2fc4a2198b85197951c477d1443c2ecc550",
       "discussion_url": null
     },
     {
@@ -72,7 +72,7 @@
       "impact": "未入账就取消的出库单仍会扣减部门库存并写入流水，后续同步发现已入账逆转也不会自动冲回，造成库存与账目失真。",
       "recommendation": "在 postJstOutbound 的行锁内必须复核 JstOutboundStatus.fromCode(outbound.getSourceStatus()) == CONFIRMED，并在同一主单并发边界内校验累计实发与状态汇总。",
       "status": "open",
-      "discussion_id": null,
+      "discussion_id": "b13eb554f3041c99a799950878eaa27d7b997749",
       "discussion_url": null
     },
     {
@@ -92,7 +92,7 @@
       "impact": "出库单包含 A/B 两物料且 B 缺货时，A 扣减与 A/B 流水会一起提交，B 落入异步异常重跑，而主单状态和完成通知门槛已将该出库视作完整入账并提前通知上游。",
       "recommendation": "对齐技术方案口径：若要求严格原子入账，缺货时整张出库单回滚并留待重试；若业务允许缺货先记异常流水再补扣，则 hasOutboundFlow 必须校验该出库单所有实发明细均已扣减完成（无未处理缺货异常/空库存部门流水），且明确与产品/技术方案对齐。",
       "status": "open",
-      "discussion_id": null,
+      "discussion_id": "eca21ae7eb6b511feef6e48ca89147b76f9223a7",
       "discussion_url": null
     },
     {
@@ -112,7 +112,7 @@
       "impact": "当某物料在单张出库内发完且缺失采购明细时，旧重跑可命中这条已扣减流水，在库存充足时再次扣减同一数量造成重复扣库。",
       "recommendation": "将采购资料缺失路由到仅补全流水信息的修复入口，不走扣库重跑；同时所有库存补扣候选查询必须显式排除 deductTraceNo 非空的流水。",
       "status": "open",
-      "discussion_id": null,
+      "discussion_id": "436b233f6129f4f16d8f9c8c82bc676bf794b089",
       "discussion_url": null
     },
     {
@@ -132,7 +132,7 @@
       "impact": "库存提交后进程重启会残留 PROCESSING 状态；跨采购批次拆分流水时第二条插入失败会留下已扣库存与残缺成本流水且不会被自动重扫。",
       "recommendation": "按来源流水 ID 加锁，将库存扣减、全部流水修复与异常状态更新收敛至同一本地事务（或提供可自动恢复的补偿状态机）。",
       "status": "open",
-      "discussion_id": null,
+      "discussion_id": "70677e43f0cd14e9ac33a8c5f78df40d19fc2ca8",
       "discussion_url": null
     },
     {
@@ -152,7 +152,7 @@
       "impact": "换号成功后被在途异步任务回写为旧单号与旧轨迹（甚至标为 DONE），导致 logistics_no 与 delivery_waybill_no 错位及错误轨迹外泄。",
       "recommendation": "更新轨迹时以 id + 原 deliveryWaybillNo（或版本号）做乐观锁条件，且仅更新轨迹相关列不回写 deliveryWaybillNo；更新影响行数为 0 时跳过 CRM 推送与队列清理。",
       "status": "open",
-      "discussion_id": null,
+      "discussion_id": "f7f45516a90bd9c427435e0412fadeb8b6cfd7d6",
       "discussion_url": null
     },
     {
@@ -172,7 +172,7 @@
       "impact": "配置文本存在语法错误时，appSecret / accessToken 明文片段可能直接泄露至应用日志和 SLS。",
       "recommendation": "解析敏感配置时使用禁用 INCLUDE_SOURCE_IN_LOCATION 的独立 ObjectMapper/JsonFactory，并在边界吞掉原始 cause，只保留 accountId 与脱敏错误类型。",
       "status": "open",
-      "discussion_id": null,
+      "discussion_id": "4d87bc004394f43faab3a347bef37a4aab21f020",
       "discussion_url": null
     },
     {
@@ -192,7 +192,7 @@
       "impact": "单条 null 元素会导致整批 20 或 50 张主单同步失败，或使整张出库单保存事务回滚。",
       "recommendation": "在 JushuitanShippingResponseParser 解码边界显式拒绝 null 元素并返回带页码/下标的结构化异常；groupingBy 前过滤/校验 key 非空；遍历 clusterInfos 判空元素。",
       "status": "open",
-      "discussion_id": null,
+      "discussion_id": "f555302cce066a71843472d673bab22f701ae556",
       "discussion_url": null
     },
     {
@@ -212,7 +212,7 @@
       "impact": "拆单和多出库主单在定时扫描及等待取号重查阶段产生大量无谓数据库往返。",
       "recommendation": "按 waybillNo 一次性批量查询子单集合并复用 findRecordedJstOutbounds 批量获取已入账出库索引，按 jstOutboundId 预聚合包裹数。",
       "status": "open",
-      "discussion_id": null,
+      "discussion_id": "e130165b6b0ea7a60390fded9b7e7dd94846bb1b",
       "discussion_url": null
     },
     {
@@ -232,7 +232,7 @@
       "impact": "换号后新主单呈现“子单已查全但零子单”，后续聚水潭按原 so_id 回传的变更也只更新旧主单。",
       "recommendation": "明确仓库履约归属（原 so_id）与交易归属（新订单）映射关系，避免克隆半套分仓状态。",
       "status": "open",
-      "discussion_id": null,
+      "discussion_id": "134db8e427e507f8a3f591bb32e391f232b4b692",
       "discussion_url": null
     },
     {
@@ -252,7 +252,7 @@
       "impact": "同发货单内含相同 SKU、不同借用部门的多行物料时，仓库正常出库但 SCM 每轮补查都报异常卡单，主单永远无法完成。",
       "recommendation": "按已冻结的分摊明细顺序与剩余待扣数量将实发量分配到各条 DetailItem，或推仓时携带可回传的明细行标识。",
       "status": "open",
-      "discussion_id": null,
+      "discussion_id": "1b23c6331ca17d1c76ea49085ffb288950c5b9fb",
       "discussion_url": null
     },
     {
@@ -272,7 +272,7 @@
       "impact": "尚未取得全部当前包裹号即可能提前触发完成通知，且主包裹 trace_order=1 仍指向已作废旧号。",
       "recommendation": "引入当前有效包裹版本/作废标记对账，完成检查仅统计当前有效版本；无法唯一对应换号时记录异常并暂缓通知。",
       "status": "open",
-      "discussion_id": null,
+      "discussion_id": "2c1510a0293fbd1e2a89ff9c46030e9b1fe17360",
       "discussion_url": null
     },
     {
@@ -292,7 +292,7 @@
       "impact": "上线时若有任意顺一账号未在 Apollo 配齐新版授权或 rateLimitGroupByAccountId，仓库已接单但 SCM 永久卡待查，且既有库存看板同步也会直接报错。",
       "recommendation": "建单前前置校验履约模式与新版配置（或保留账号级灰度开关）；对独立库存看板明确配置兜底与发布前 Apollo 校验清单。",
       "status": "open",
-      "discussion_id": null,
+      "discussion_id": "d6e21b7e3359f33a83c92fad1247582f8e70e335",
       "discussion_url": null
     },
     {
@@ -312,7 +312,7 @@
       "impact": "同步任务与补发任务重叠或单渠道瞬断会导致上游重复收到完成消息；换号重发若上游未预期也可能引发状态覆盖。",
       "recommendation": "增加主单级互斥或按（主单、事实版本、渠道）落 outbox 表分渠道记账；并与上游确认主包裹换号后是否应重发完成通知。",
       "status": "open",
-      "discussion_id": null,
+      "discussion_id": "e2de879d785541566def29643b0c9ad389c82023",
       "discussion_url": null
     },
     {
@@ -332,7 +332,7 @@
       "impact": "尚未升级读取新增字段 deliveryWaybillNos 的历史调用方会丢失多运单信息；依赖原始数据的外部同步方可能被静默破坏。",
       "recommendation": "历史单和非顺一单保持原有拼接字段语义，仅对分仓新单投影主包裹，将 deliveryWaybillNos 作为增量字段；上线前确认 getWaybillInfoByOrderIds 调用方清单。",
       "status": "open",
-      "discussion_id": null,
+      "discussion_id": "923cfc6d689d274b2529f60076fa4b393a00e0b1",
       "discussion_url": null
     },
     {
@@ -352,7 +352,7 @@
       "impact": "CRM 在收到整单已发货通知前就会收到物流轨迹消息，若 CRM 侧以轨迹到达驱动状态展示会与“对外仍为未发货”的契约冲突。",
       "recommendation": "与 CRM 研发书面确认：若坚持原方案，必须在两处推送前加 waybillState == COMPLETE 守卫；若已变更为允许提前推主包裹轨迹，则同步更新技术方案并补 CRM 联调验收用例。",
       "status": "open",
-      "discussion_id": null,
+      "discussion_id": "b17aa530d1209f9859735e731cbaa53d6caafaa7",
       "discussion_url": null
     },
     {
@@ -372,7 +372,7 @@
       "impact": "当主包裹暂无轨迹而副包裹已有物流轨迹时，对外查询会错误返回无轨迹。",
       "recommendation": "按规格确认：若保留“任意真实包裹存在轨迹即为 true”，应对分仓单检查全部有效包裹轨迹。",
       "status": "open",
-      "discussion_id": null,
+      "discussion_id": "5986414072761b4971150f46ede3936b0318b5ec",
       "discussion_url": null
     },
     {
@@ -392,7 +392,7 @@
       "impact": "大促或补录稍大时间窗时人工补查必定超时且无法推进进度。",
       "recommendation": "将大窗口人工补查改为带游标/分片进度的异步任务，或放宽并显式传递任务级时间预算（保留单次 HTTP 超时与商家限频）。",
       "status": "open",
-      "discussion_id": null,
+      "discussion_id": "d4874c6b1bac1a955f8fa1a6fb4a41e3fc7f86f6",
       "discussion_url": null
     },
     {
@@ -412,7 +412,7 @@
       "impact": "调度抖动、发版停机或接口限频超过 5 分钟时，该窗口内已通知主单的换号或出库逆转变更会被永久漏查，直到人工按时间段补查。",
       "recommendation": "按账号持久化最近成功扫描水位（含重叠秒数防边界漏单），仅整窗口成功后推进水位。",
       "status": "open",
-      "discussion_id": null,
+      "discussion_id": "9907db325e2a35ad256b0242f22c8bba969a8c0d",
       "discussion_url": null
     },
     {
